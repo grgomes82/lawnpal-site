@@ -26,11 +26,31 @@
       <h1>Support</h1>
       <p class="lede">Questions, problems or ideas? We read every message.</p>
 
-      <div class="card">
-        <p><strong>Contact:</strong> <a href="mailto:lawnpal.gglabs@gmail.com">lawnpal.gglabs@gmail.com</a></p>
-        <p>To help us help you, include your iPhone model, the iOS version and the LawnPal version (shown at the bottom
-          of Settings in the app).</p>
-      </div>
+      <form class="card contact" id="contact" action="https://api.web3forms.com/submit" method="POST" novalidate>
+        <h2>Send us a message</h2>
+        <input type="hidden" name="access_key" value="c474a8c6-9c57-41b6-9c40-f725573b5bb9">
+        <input type="hidden" name="subject" value="Inquiry: From the LawnPal website">
+        <input type="hidden" name="from_name" value="LawnPal website">
+        <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+
+        <label for="f-email">Your email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+
+        <label for="f-device">iPhone model, iOS and LawnPal versions <span class="optional">(optional)</span></label>
+        <input id="f-device" name="device" type="text" maxlength="120" placeholder="e.g. iPhone 16, iOS 26.1, LawnPal 1.0">
+        <p class="hint">The LawnPal version is at the bottom of Settings in the app.</p>
+
+        <label for="f-message">Message</label>
+        <textarea id="f-message" name="message" rows="6" maxlength="5000" required></textarea>
+
+        <button type="submit">Send message</button>
+        <p class="status" id="f-status" role="status" aria-live="polite"></p>
+        <p class="hint">We only use these details to reply to you. See the <a href="privacy.html">privacy policy</a>.
+          Prefer email? Write to <a href="mailto:lawnpal.gglabs@gmail.com">lawnpal.gglabs@gmail.com</a>.</p>
+      </form>
 
       <h2>Common questions</h2>
 
@@ -75,6 +95,51 @@
         <a href="privacy.html">privacy policy</a> for details.</p>
     </div>
   </main>
+
+  <script>
+    // Sends the form to Web3Forms, which emails it to the LawnPal inbox with the subject "Inquiry: From <name> on <date>".
+    // Without JavaScript the form still posts directly to Web3Forms with a fixed subject.
+    (function () {
+      var form = document.getElementById('contact');
+      var status = document.getElementById('f-status');
+      var f = form.elements;
+      var button = form.querySelector('button');
+      function show(text, tone) { status.textContent = text; status.className = 'status ' + (tone || ''); }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (f.botcheck.checked) return;
+        var name = f.name.value.trim(), email = f.email.value.trim(), message = f.message.value.trim();
+        if (!name || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          show('Please fill in your name, a valid email and a message.', 'error');
+          return;
+        }
+        var date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        var data = {
+          access_key: f.access_key.value,
+          subject: 'Inquiry: From ' + name + ' on ' + date,
+          from_name: 'LawnPal website',
+          name: name,
+          email: email,
+          device: f.device.value.trim() || 'Not given',
+          message: message,
+          botcheck: false
+        };
+        button.disabled = true;
+        show('Sending...');
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data)
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (!res.success) throw new Error(res.message || 'failed');
+          form.reset();
+          show('Thanks, ' + name + '! Your message is on its way. We usually reply within a couple of days.', 'ok');
+        }).catch(function () {
+          show('Sorry, that did not send. Please try again, or email lawnpal.gglabs@gmail.com.', 'error');
+        }).then(function () { button.disabled = false; });
+      });
+    })();
+  </script>
 
   <footer>
     <div class="wrap">

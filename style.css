@@ -62,3 +62,25 @@ th { color: var(--muted); font-weight: 600; }
 .features p { color: var(--muted); font-size: 15px; margin: 4px 0 0; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer .wrap { padding-top: 18px; padding-bottom: 28px; display: flex; flex-wrap: wrap; gap: 16px; }
+
+/* Contact form (support page) */
+.contact h2 { margin-top: 0; }
+.contact label { display: block; font-weight: 600; font-size: 15px; margin: 14px 0 6px; }
+.contact .optional { font-weight: 400; color: var(--muted); }
+.contact input[type=text], .contact input[type=email], .contact textarea {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 11px 13px;
+}
+.contact textarea { resize: vertical; min-height: 130px; }
+.contact input:focus, .contact textarea:focus { outline: 3px solid color-mix(in srgb, var(--green) 30%, transparent); border-color: var(--green); }
+.contact button {
+  margin-top: 18px; font: inherit; font-weight: 700; color: #fff; background: var(--green); border: 0; border-radius: 999px;
+  padding: 12px 26px; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { .contact button { color: #06140a; } }
+.contact button:disabled { opacity: 0.6; cursor: default; }
+.contact .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.contact .status { margin: 12px 0 0; font-weight: 600; min-height: 1.4em; }
+.contact .status.ok { color: var(--green); }
+.contact .status.error { color: #c0392b; }
+.contact .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
